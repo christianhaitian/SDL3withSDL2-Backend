@@ -12,6 +12,7 @@
 #include "SDL_sdl2opengles.h"
 #include "SDL_sdl2framebuffer.h"
 #include "SDL_sdl2mouse.h"
+#include "SDL_sdl2vulkan.h"
 
 #include <dlfcn.h>
 #include <stdlib.h>  /* for getenv() */
@@ -60,6 +61,13 @@ int (*SDL2_GL_SetSwapInterval)(int interval) = NULL;
 int (*SDL2_GL_GetSwapInterval)(void) = NULL;
 void *(*SDL2_GL_GetProcAddress)(const char *proc) = NULL;
 void (*SDL2_GL_GetDrawableSize)(void *window, int *w, int *h) = NULL;
+
+int (*SDL2_Vulkan_LoadLibrary)(const char *path) = NULL;
+void *(*SDL2_Vulkan_GetVkGetInstanceProcAddr)(void) = NULL;
+void (*SDL2_Vulkan_UnloadLibrary)(void) = NULL;
+int (*SDL2_Vulkan_GetInstanceExtensions)(void *window, unsigned int *count, const char **names) = NULL;
+int (*SDL2_Vulkan_CreateSurface)(void *window, void *instance, void *surface) = NULL;
+void (*SDL2_Vulkan_GetDrawableSize)(void *window, int *w, int *h) = NULL;
 
 int (*SDL2_PollEvent)(SDL2_Event *event) = NULL;
 void (*SDL2_PumpEvents)(void) = NULL;
@@ -145,6 +153,14 @@ bool SDL2_LoadLibrary(void)
     LOAD_SDL2_SYM(SDL2_GL_GetProcAddress, SDL_GL_GetProcAddress);
     LOAD_SDL2_SYM(SDL2_GL_GetDrawableSize, SDL_GL_GetDrawableSize);
 
+    /* Vulkan (optional - quietly absent if this SDL2 has no Vulkan) */
+    SDL2_Vulkan_LoadLibrary = dlsym(sdl2_handle, "SDL_Vulkan_LoadLibrary");
+    SDL2_Vulkan_GetVkGetInstanceProcAddr = dlsym(sdl2_handle, "SDL_Vulkan_GetVkGetInstanceProcAddr");
+    SDL2_Vulkan_UnloadLibrary = dlsym(sdl2_handle, "SDL_Vulkan_UnloadLibrary");
+    SDL2_Vulkan_GetInstanceExtensions = dlsym(sdl2_handle, "SDL_Vulkan_GetInstanceExtensions");
+    SDL2_Vulkan_CreateSurface = dlsym(sdl2_handle, "SDL_Vulkan_CreateSurface");
+    SDL2_Vulkan_GetDrawableSize = dlsym(sdl2_handle, "SDL_Vulkan_GetDrawableSize");
+
     /* Events */
     LOAD_SDL2_SYM(SDL2_PollEvent, SDL_PollEvent);
     LOAD_SDL2_SYM(SDL2_PumpEvents, SDL_PumpEvents);
@@ -226,6 +242,9 @@ static SDL_VideoDevice *SDL2_CreateDevice(void)
     device->GL_GetSwapInterval = SDL2_GLES_GetSwapInterval;
     device->GL_SwapWindow = SDL2_GLES_SwapWindow;
     device->GL_DestroyContext = SDL2_GLES_DestroyContext;
+
+    /* Vulkan - delegated to SDL2 (only if the loaded SDL2 provides it) */
+    SDL2_InitVulkanHooks(device);
 
     /* Framebuffer */
     device->CreateWindowFramebuffer = SDL2_CreateWindowFramebuffer;

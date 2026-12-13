@@ -74,6 +74,7 @@ typedef struct SDL2_DisplayMode {
 #define SDL2_WINDOW_MINIMIZED           0x00000040
 #define SDL2_WINDOW_MAXIMIZED           0x00000080
 #define SDL2_WINDOW_FULLSCREEN_DESKTOP  0x00001001
+#define SDL2_WINDOW_VULKAN              0x10000000
 
 /* SDL2 init flags */
 #define SDL2_INIT_VIDEO     0x00000020
@@ -219,6 +220,15 @@ extern int (*SDL2_GL_SetSwapInterval)(int interval);
 extern int (*SDL2_GL_GetSwapInterval)(void);
 extern void *(*SDL2_GL_GetProcAddress)(const char *proc);
 extern void (*SDL2_GL_GetDrawableSize)(void *window, int *w, int *h);
+
+/* Vulkan (optional: NULL if the loaded SDL2 has no Vulkan support).
+ * VkSurfaceKHR is always 64 bits wide, same as SDL2's SDL_vulkanSurface. */
+extern int (*SDL2_Vulkan_LoadLibrary)(const char *path);
+extern void *(*SDL2_Vulkan_GetVkGetInstanceProcAddr)(void);
+extern void (*SDL2_Vulkan_UnloadLibrary)(void);
+extern int (*SDL2_Vulkan_GetInstanceExtensions)(void *window, unsigned int *count, const char **names);
+extern int (*SDL2_Vulkan_CreateSurface)(void *window, void *instance, void *surface);
+extern void (*SDL2_Vulkan_GetDrawableSize)(void *window, int *w, int *h);
 
 /* Events */
 extern int (*SDL2_PollEvent)(SDL2_Event *event);

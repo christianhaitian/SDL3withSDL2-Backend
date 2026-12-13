@@ -30,6 +30,9 @@ bool SDL2_CreateSDLWindow(SDL_VideoDevice *_this, SDL_Window *window, SDL_Proper
     if (window->flags & SDL_WINDOW_OPENGL) {
         sdl2_flags |= SDL2_WINDOW_OPENGL;
     }
+    if (window->flags & SDL_WINDOW_VULKAN) {
+        sdl2_flags |= SDL2_WINDOW_VULKAN;
+    }
     if (window->flags & SDL_WINDOW_BORDERLESS) {
         sdl2_flags |= SDL2_WINDOW_BORDERLESS;
     }
@@ -175,7 +178,9 @@ SDL_FullscreenResult SDL2_SetSDLWindowFullscreen(SDL_VideoDevice *_this, SDL_Win
 void SDL2_GetSDLWindowSizeInPixels(SDL_VideoDevice *_this, SDL_Window *window, int *w, int *h)
 {
     SDL_WindowData *data = window->internal;
-    if (data && data->sdl2_window && SDL2_GL_GetDrawableSize) {
+    if (data && data->sdl2_window && (window->flags & SDL_WINDOW_VULKAN) && SDL2_Vulkan_GetDrawableSize) {
+        SDL2_Vulkan_GetDrawableSize(data->sdl2_window, w, h);
+    } else if (data && data->sdl2_window && SDL2_GL_GetDrawableSize) {
         SDL2_GL_GetDrawableSize(data->sdl2_window, w, h);
     } else if (data && data->sdl2_window && SDL2_GetWindowSize) {
         SDL2_GetWindowSize(data->sdl2_window, w, h);

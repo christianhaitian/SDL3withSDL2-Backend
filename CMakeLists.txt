@@ -3566,6 +3566,18 @@ if(SDL_VIDEO)
     set(HAVE_OPENGLES TRUE)
     set(SDL_VIDEO_RENDER_OGL_ES2 1)
 
+    # Vulkan is delegated to SDL2 (src/video/sdl2/SDL_sdl2vulkan.c). The
+    # Vulkan loader is dlopen'd at runtime, so there's no link dependency.
+    # This also enables the SDL_GPU Vulkan backend further below.
+    if(SDL_VULKAN)
+      set(SDL_VIDEO_VULKAN 1)
+      set(HAVE_VULKAN TRUE)
+      if(SDL_RENDER_VULKAN)
+        set(SDL_VIDEO_RENDER_VULKAN 1)
+        set(HAVE_RENDER_VULKAN TRUE)
+      endif()
+    endif()
+
     # Mark libSDL3 as an interposer (DF_1_INTERPOSE). When a host process
     # also has libSDL2 in its global symbol scope — e.g. on muOS where
     # the frontend preloads libmustage.so whose DT_NEEDED chain pulls in
